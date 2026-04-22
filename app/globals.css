@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --font-family-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-family-mono: var(--font-geist-mono), monospace;
+
+  --color-teal: #2FA4A0;
+  --color-teal-deep: #1F7A77;
+  --color-teal-soft: #D4EBE9;
+  --color-teal-mist: #EAF4F3;
+  --color-ink: #0B1010;
+  --color-paper: #FFFFFF;
+  --color-bone: #F6F3EE;
+  --color-sand: #EDE8DF;
+  --color-dark: #0A0E0E;
+  --color-dark-panel: #0F1515;
+  --color-dark-ink: #E8EFEE;
+
+  --letter-spacing-tight: -0.04em;
+  --letter-spacing-tighter: -0.05em;
+  --letter-spacing-wide: 0.08em;
+  --letter-spacing-wider: 0.14em;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #0B1010;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+  margin: 0;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes blink {
+  0%, 60%, 100% { opacity: 0.3; }
+  30% { opacity: 1; }
+}
+
+@keyframes clynePulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes pulse-ring {
+  0% { opacity: 0.6; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+.animate-fade-slide {
+  animation: fadeSlide 0.35s ease;
+}
+
+.animate-blink {
+  animation: blink 1.3s infinite;
+}
+
+.animate-pulse-clyne {
+  animation: clynePulse 1.2s ease-out infinite;
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
