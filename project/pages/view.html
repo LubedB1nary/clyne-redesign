@@ -30,6 +30,8 @@
 <script type="text/babel" src="../src/homepage.jsx"></script>
 <script type="text/babel" src="../src/chat.jsx"></script>
 <script type="text/babel" src="../src/dashboard.jsx"></script>
+<script type="text/babel" src="../src/category-pages.jsx"></script>
+<script type="text/babel" src="../board-extras.jsx"></script>
 
 <script type="text/babel">
 // Route table — a single param (?v=) picks which surface to render.
@@ -41,28 +43,33 @@ const hero = params.get('hero') || 'search';
 const dashTheme = params.get('dashTheme') || 'light';
 const chatState = params.get('chatState') || 'empty';
 
-const noop = () => {};
+// Inside artboards, navigation is disabled — boards show a fixed state.
+const onNav = () => {};
 
 function App() {
-  // Chat "sent" state — pre-populate messages so the artboard shows the split-view/tool cards
-  const [route, setRoute] = React.useState(v);
-
-  // Intercept in-page nav so artboards stay on their surface
-  const onNav = (r, q) => { /* disabled inside artboards */ };
-
-  if (route === 'home') {
+  if (v === 'home') {
     return <HomePage onNav={onNav} accent={accent} hero={hero}/>;
   }
-  if (route === 'chat') {
+  if (v === 'chat') {
     const initialQ = chatState === 'sent' ? 'What GLP-1 is right for me?' : '';
     return <ChatPage onNav={onNav} accent={accent} initialQ={initialQ}/>;
   }
-  if (route === 'dashboard') {
-    return <div data-dark={dashTheme === 'dark' ? '' : undefined}>
-      <DashboardPage onNav={onNav} accent={accent} theme={dashTheme}/>
-    </div>;
+  if (v === 'dashboard') {
+    return (
+      <div data-dark={dashTheme === 'dark' ? '' : undefined}>
+        <DashboardPage onNav={onNav} accent={accent} theme={dashTheme}/>
+      </div>
+    );
   }
-  return <div style={{padding:40,fontFamily:"'Geist Mono',monospace"}}>Unknown view: {v}</div>;
+  if (v === 'glp1') { const P = window.GLP1Page; return <P onNav={onNav}/>; }
+  if (v === 'weight-loss') { const P = window.WeightLossPage; return <P onNav={onNav}/>; }
+  if (v === 'hair') { const P = window.HairPage; return <P onNav={onNav}/>; }
+  if (v === 'sexual-wellness') { const P = window.SexualWellnessPage; return <P onNav={onNav}/>; }
+  if (v === 'longevity') { const P = window.LongevityPage; return <P onNav={onNav}/>; }
+  if (v === 'product') { const P = window.ProductPage; return <P onNav={onNav}/>; }
+  if (v === 'pricing') { const P = window.PricingPage; return <P onNav={onNav}/>; }
+  if (v === 'physician') { const P = window.PhysicianPortal; return <P/>; }
+  return <div style={{padding:40,fontFamily:"'Geist Mono',monospace",color:'rgba(11,16,16,0.5)'}}>Unknown view: {v}</div>;
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);

@@ -20,7 +20,8 @@
   );
 
   // Shared top nav stub
-  function NavStub({ dark, accent }) {
+  function NavStub({ dark, accent, onNav }) {
+    const nav = onNav || (() => {});
     const bg = dark ? C.dark : C.paper;
     const fg = dark ? C.paper : C.ink;
     const line = dark ? 'rgba(255,255,255,0.08)' : C.ink08;
@@ -41,20 +42,26 @@
           background: bg, color: fg,
           padding: '14px 36px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           borderBottom: `1px solid ${line}`,
+          position: 'sticky', top: 0, zIndex: 40,
+          backdropFilter: 'blur(18px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(18px) saturate(140%)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-            <span style={{ fontWeight: 600, letterSpacing: '-0.05em', fontSize: 22, color: fg }}>
+            <span onClick={() => nav('home')} style={{ fontWeight: 600, letterSpacing: '-0.05em', fontSize: 22, color: fg, cursor: 'pointer' }}>
               clyne<sup style={{ fontSize: 9, verticalAlign: 'top' }}>™</sup>
             </span>
             <nav style={{ display: 'flex', gap: 20, fontSize: 13, color: muted }}>
-              <span>Treatments</span><span>Platform</span><span>Science</span><span>Pricing</span>
+              <span onClick={() => nav('home')} style={{ cursor: 'pointer' }}>Treatments</span>
+              <span style={{ cursor: 'pointer' }}>Platform</span>
+              <span style={{ cursor: 'pointer' }}>Science</span>
+              <span onClick={() => nav('pricing')} style={{ cursor: 'pointer' }}>Pricing</span>
             </nav>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 13, color: muted }}>
-            <span>Sign in</span>
-            <span style={{
-              padding: '8px 14px', background: accent, color: dark ? C.dark : C.dark,
-              fontWeight: 500, letterSpacing: '-0.01em',
+            <span onClick={() => nav('dashboard')} style={{ cursor: 'pointer' }}>Sign in</span>
+            <span onClick={() => nav('chat')} style={{
+              padding: '8px 14px', background: accent, color: C.dark,
+              fontWeight: 500, letterSpacing: '-0.01em', cursor: 'pointer',
             }}>Start with AI →</span>
           </div>
         </div>
@@ -63,7 +70,9 @@
   }
 
   // Small AI-prompt footer strip — appears at bottom of every category page
-  function AskClyneStrip({ accent, dark, prompts }) {
+  function AskClyneStrip({ accent, dark, prompts, onNav }) {
+    const nav = onNav || (() => {});
+    const [q, setQ] = React.useState('');
     return (
       <div style={{
         padding: '48px 36px', background: dark ? C.dark : C.ink, color: C.paper,
@@ -85,10 +94,10 @@
           <div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               {prompts.map(p => (
-                <div key={p} style={{
+                <div key={p} onClick={() => nav('chat', p)} style={{
                   padding: '14px 16px', border: '1px solid rgba(255,255,255,0.12)',
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  fontSize: 14, color: C.paper, letterSpacing: '-0.01em',
+                  fontSize: 14, color: C.paper, letterSpacing: '-0.01em', cursor: 'pointer',
                 }}>
                   <span>{p}</span><span style={{ color: accent }}>↗</span>
                 </div>
@@ -99,10 +108,18 @@
               display: 'flex', alignItems: 'center', gap: 12,
             }}>
               <span style={{ color: accent, fontSize: 16 }}>✦</span>
-              <span style={{ flex: 1, color: 'rgba(255,255,255,0.55)', fontSize: 14 }}>Ask Clyne AI anything…</span>
-              <span style={{
+              <input
+                value={q} onChange={e => setQ(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && q && nav('chat', q)}
+                placeholder="Ask Clyne AI anything…"
+                style={{
+                  flex: 1, background: 'transparent', border: 'none', outline: 'none',
+                  color: 'rgba(255,255,255,0.55)', fontSize: 14, fontFamily: 'inherit',
+                }}/>
+              <span onClick={() => q && nav('chat', q)} style={{
                 width: 30, height: 30, background: accent, color: C.dark,
                 display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 500,
+                cursor: 'pointer',
               }}>↑</span>
             </div>
           </div>
@@ -127,7 +144,7 @@
   // ==========================================================
   // 1. GLP-1 — EDITORIAL SCIENCE DOSSIER
   // ==========================================================
-  function GLP1Page() {
+  function GLP1Page({ onNav } = {}) {
     const accent = C.teal;
     const trials = [
       { n: 'STEP 1', p: '1,961', out: '-14.9%', sub: 'body weight · 68 wk', src: 'NEJM 2021' },
@@ -137,7 +154,7 @@
     ];
     return (
       <div style={{ background: C.paper, color: C.ink, fontFamily: "'Geist', sans-serif" }}>
-        <NavStub accent={accent}/>
+        <NavStub accent={accent} onNav={onNav}/>
 
         {/* Eyebrow strip */}
         <div style={{
@@ -170,11 +187,11 @@
                 and real data. Here's the whole picture.
               </p>
               <div style={{ marginTop: 22, display: 'flex', gap: 10 }}>
-                <button style={{
+                <button onClick={() => (onNav || (() => {}))('intake')} style={{
                   padding: '13px 18px', background: C.ink, color: C.paper, border: 'none',
                   fontSize: 14, fontWeight: 500, cursor: 'pointer',
                 }}>Start intake — 4 min →</button>
-                <button style={{
+                <button onClick={() => (onNav || (() => {}))('chat')} style={{
                   padding: '13px 18px', background: 'transparent', color: C.ink,
                   border: `1px solid ${C.ink}`, fontSize: 14, cursor: 'pointer',
                 }}>Talk to Clyne AI</button>
@@ -330,7 +347,7 @@
           </div>
         </div>
 
-        <AskClyneStrip accent={accent} dark prompts={[
+        <AskClyneStrip accent={accent} dark onNav={onNav} prompts={[
           'Pill vs injection — which is right for me?',
           'Will my insurance cover Foundayo?',
           'How do I avoid muscle loss?',
@@ -344,11 +361,11 @@
   // ==========================================================
   // 2. WEIGHT LOSS — TABLOID / EDITORIAL
   // ==========================================================
-  function WeightLossPage() {
+  function WeightLossPage({ onNav } = {}) {
     const accent = C.teal;
     return (
       <div style={{ background: C.bone, color: C.ink, fontFamily: "'Geist', sans-serif" }}>
-        <NavStub accent={accent}/>
+        <NavStub accent={accent} onNav={onNav}/>
         <div style={{
           padding: '14px 36px', background: C.ink, color: C.paper,
           fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.16em',
@@ -531,7 +548,7 @@
           </div>
         </div>
 
-        <AskClyneStrip accent={accent} dark prompts={[
+        <AskClyneStrip accent={accent} dark onNav={onNav} prompts={[
           'Am I a candidate at BMI 28?',
           'What about muscle loss?',
           'Can I pause and restart?',
@@ -545,12 +562,12 @@
   // ==========================================================
   // 3. HAIR — BOTANICAL / SOFT
   // ==========================================================
-  function HairPage() {
+  function HairPage({ onNav } = {}) {
     const accent = '#6B8E4E'; // a muted sage — subtly branded for hair
     const accentOn = '#F6F3EE';
     return (
       <div style={{ background: '#F4F0E8', color: C.ink, fontFamily: "'Geist', sans-serif" }}>
-        <NavStub accent={accent}/>
+        <NavStub accent={accent} onNav={onNav}/>
         <div style={{
           padding: '14px 36px', background: '#EDE8DF',
           fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: C.ink60,
@@ -697,7 +714,7 @@
           </div>
         </div>
 
-        <AskClyneStrip accent={accent} dark prompts={[
+        <AskClyneStrip accent={accent} dark onNav={onNav} prompts={[
           'Finasteride vs. dutasteride for me?',
           'How long until I see regrowth?',
           'Side effects I should worry about?',
@@ -711,11 +728,11 @@
   // ==========================================================
   // 4. SEXUAL WELLNESS — DISCREET / PREMIUM MONOCHROME
   // ==========================================================
-  function SexualWellnessPage() {
+  function SexualWellnessPage({ onNav } = {}) {
     const accent = '#C8934A'; // warm amber, more discreet than teal
     return (
       <div style={{ background: C.dark, color: C.paper, fontFamily: "'Geist', sans-serif" }}>
-        <NavStub accent={accent} dark/>
+        <NavStub accent={accent} dark onNav={onNav}/>
         <div style={{
           padding: '14px 36px', background: '#0F1515', color: 'rgba(255,255,255,0.6)',
           fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.16em',
@@ -814,7 +831,7 @@
           </div>
         </div>
 
-        <AskClyneStrip accent={accent} dark prompts={[
+        <AskClyneStrip accent={accent} dark onNav={onNav} prompts={[
           'Sildenafil vs. tadalafil daily?',
           'Is low libido a hormone issue?',
           'Can I combine PE + ED treatment?',
@@ -828,7 +845,7 @@
   // ==========================================================
   // 5. LONGEVITY — BRUTALIST / DATA-FORWARD
   // ==========================================================
-  function LongevityPage() {
+  function LongevityPage({ onNav } = {}) {
     const accent = C.teal;
     const biomarkers = [
       { k: 'APOB', v: '68', unit: 'mg/dL', zone: 'OPT', trend: '−24' },
@@ -842,7 +859,7 @@
     ];
     return (
       <div style={{ background: C.paper, color: C.ink, fontFamily: "'Geist', sans-serif" }}>
-        <NavStub accent={accent}/>
+        <NavStub accent={accent} onNav={onNav}/>
         <div style={{
           padding: '14px 36px', background: C.ink, color: C.paper,
           fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.18em',
@@ -973,7 +990,7 @@
           </div>
         </div>
 
-        <AskClyneStrip accent={accent} dark prompts={[
+        <AskClyneStrip accent={accent} dark onNav={onNav} prompts={[
           'What does my APOB actually mean?',
           'Rapamycin — worth it or not?',
           'Can you interpret my Quest lab PDF?',

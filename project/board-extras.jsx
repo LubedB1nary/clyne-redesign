@@ -21,18 +21,22 @@
   // ============================================================
   // PRODUCT DETAIL — Foundayo
   // ============================================================
-  function ProductPage({ accent = C.teal }) {
+  function ProductPage({ accent = C.teal, onNav }) {
+    const nav = onNav || (() => {});
     return (
       <div style={{ background: C.paper, color: C.ink, padding: 0, fontFamily: "'Geist', sans-serif" }}>
         {/* top nav stub */}
-        <div style={{ padding: '18px 36px', borderBottom: `1px solid ${C.ink08}`, display: 'flex', alignItems: 'center', gap: 24 }}>
-          <span style={{ fontWeight: 600, letterSpacing: '-0.05em', fontSize: 22 }}>clyne<sup style={{ fontSize: 9, verticalAlign: 'top' }}>™</sup></span>
+        <div style={{ padding: '18px 36px', borderBottom: `1px solid ${C.ink08}`, display: 'flex', alignItems: 'center', gap: 24, position: 'sticky', top: 0, background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(18px)', zIndex: 40 }}>
+          <span onClick={() => nav('home')} style={{ fontWeight: 600, letterSpacing: '-0.05em', fontSize: 22, cursor: 'pointer' }}>clyne<sup style={{ fontSize: 9, verticalAlign: 'top' }}>™</sup></span>
           <nav style={{ display: 'flex', gap: 20, fontSize: 13, color: C.ink60 }}>
-            <span>Treatments</span><span>Platform</span><span>Science</span><span>Pricing</span>
+            <span onClick={() => nav('home')} style={{ cursor: 'pointer' }}>Treatments</span>
+            <span style={{ cursor: 'pointer' }}>Platform</span>
+            <span style={{ cursor: 'pointer' }}>Science</span>
+            <span onClick={() => nav('pricing')} style={{ cursor: 'pointer' }}>Pricing</span>
           </nav>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, fontSize: 12, color: C.ink60 }}>
-            <span>Sign in</span>
-            <span style={{ padding: '8px 14px', background: C.ink, color: C.paper, borderRadius: 999, fontWeight: 500 }}>Start →</span>
+            <span onClick={() => nav('dashboard')} style={{ cursor: 'pointer' }}>Sign in</span>
+            <span onClick={() => nav('intake')} style={{ padding: '8px 14px', background: C.ink, color: C.paper, borderRadius: 999, fontWeight: 500, cursor: 'pointer' }}>Start →</span>
           </div>
         </div>
 
@@ -179,7 +183,9 @@
   // ============================================================
   // INTAKE FLOW — 4 small steps
   // ============================================================
-  function IntakeStep({ n, total, title, body, accent = C.teal }) {
+  function IntakeStep({ n, total, title, body, accent = C.teal, onPrev, onNext, isLast }) {
+    const prev = onPrev || (() => {});
+    const next = onNext || (() => {});
     return (
       <div style={{ height: '100%', background: C.paper, padding: 36, display: 'flex', flexDirection: 'column', fontFamily: "'Geist', sans-serif" }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -199,18 +205,18 @@
           {body}
         </div>
         <div style={{ marginTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, letterSpacing: '0.14em', color: C.ink60 }}>← BACK</span>
-          <button style={{ padding: '14px 24px', background: C.ink, color: C.paper, border: 'none', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            Continue <span>→</span>
+          <span onClick={prev} style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, letterSpacing: '0.14em', color: C.ink60, cursor: 'pointer' }}>← BACK</span>
+          <button onClick={next} style={{ padding: '14px 24px', background: C.ink, color: C.paper, border: 'none', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            {isLast ? 'Submit to physician →' : 'Continue →'}
           </button>
         </div>
       </div>
     );
   }
 
-  function IntakeGoal() {
+  function IntakeGoal({ onPrev, onNext } = {}) {
     return (
-      <IntakeStep n={1} total={14} title="What brings you to Clyne?"
+      <IntakeStep n={1} total={14} title="What brings you to Clyne?" onPrev={onPrev} onNext={onNext}
         body={
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
             {[
@@ -236,9 +242,9 @@
     );
   }
 
-  function IntakeMetrics() {
+  function IntakeMetrics({ onPrev, onNext } = {}) {
     return (
-      <IntakeStep n={3} total={14} title="Where are you starting from?"
+      <IntakeStep n={3} total={14} title="Where are you starting from?" onPrev={onPrev} onNext={onNext}
         body={
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
             {[
@@ -259,9 +265,9 @@
     );
   }
 
-  function IntakeHistory() {
+  function IntakeHistory({ onPrev, onNext } = {}) {
     return (
-      <IntakeStep n={7} total={14} title="Anything our physicians should know?"
+      <IntakeStep n={7} total={14} title="Anything our physicians should know?" onPrev={onPrev} onNext={onNext}
         body={
           <div>
             <textarea readOnly style={{
@@ -281,9 +287,9 @@
     );
   }
 
-  function IntakeReview() {
+  function IntakeReview({ onPrev, onNext } = {}) {
     return (
-      <IntakeStep n={14} total={14} title="Review & submit to your physician."
+      <IntakeStep n={14} total={14} title="Review & submit to your physician." onPrev={onPrev} onNext={onNext} isLast
         body={
           <div>
             <div style={{ border: `1px solid ${C.ink08}`, padding: 20 }}>
@@ -611,7 +617,8 @@
   // ============================================================
   // PRICING PAGE
   // ============================================================
-  function PricingPage({ accent = C.teal }) {
+  function PricingPage({ accent = C.teal, onNav }) {
+    const nav = onNav || (() => {});
     const tiers = [
       { t: 'Starter', p: '$0', sub: 'Pay only for meds', bullets: ['Clyne AI chat', 'All treatment categories', 'Free physician review'], cta: 'Start free' },
       { t: 'Member', p: '$24', sub: 'per month', bullets: ['Everything in Starter', 'Free lab kit per qtr', 'Priority physician (<1 hr)', 'Treatment-aware dashboard', 'Dose coach + radar'], cta: 'Start 14-day free', hi: true },
@@ -619,6 +626,12 @@
     ];
     return (
       <div style={{ background: C.paper, color: C.ink, padding: 0, fontFamily: "'Geist', sans-serif" }}>
+        {/* sticky nav */}
+        <div style={{ padding: '16px 36px', borderBottom: `1px solid ${C.ink08}`, display: 'flex', alignItems: 'center', gap: 24, position: 'sticky', top: 0, background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(18px)', zIndex: 40 }}>
+          <span onClick={() => nav('home')} style={{ fontWeight: 600, letterSpacing: '-0.05em', fontSize: 20, cursor: 'pointer' }}>clyne<sup style={{ fontSize: 9, verticalAlign: 'top' }}>™</sup></span>
+          <span style={{ flex: 1 }}/>
+          <span onClick={() => nav('chat')} style={{ padding: '8px 14px', background: C.ink, color: C.paper, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>Ask Clyne AI →</span>
+        </div>
         <div style={{ padding: '72px 36px 48px', textAlign: 'center' }}>
           <M style={{ color: accent }}>PRICING · NO GOTCHAS</M>
           <h1 style={{ marginTop: 14, fontWeight: 500, letterSpacing: '-0.04em', fontSize: 78, lineHeight: 0.95, textWrap: 'balance' }}>

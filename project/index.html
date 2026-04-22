@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Clyne — AI-Native Telehealth</title>
+<meta name="description" content="Describe what you want to solve. Clyne AI pairs you with the right treatment, routes you to a real physician, and ships it from a licensed pharmacy."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,300..700;1,300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  html, body { margin: 0; padding: 0; font-family: 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #FFFFFF; color: #0B1010; }
+  * { box-sizing: border-box; }
+  h1,h2,h3,h4,p { margin: 0; }
+  button, input, textarea, select { font-family: inherit; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(11,16,16,0.12); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(11,16,16,0.2); }
+  [data-dark] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes clynePulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+</style>
+<!-- React + Babel CDN -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- ── Source files loaded in dependency order ── -->
+<script type="text/babel" src="src/design-system.jsx"></script>
+<script type="text/babel" src="src/homepage.jsx"></script>
+<script type="text/babel" src="src/chat.jsx"></script>
+<script type="text/babel" src="src/dashboard.jsx"></script>
+<script type="text/babel" src="src/category-pages.jsx"></script>
+<script type="text/babel" src="board-extras.jsx"></script>
+
+<!-- ── Website router + intake flow ── -->
+<script type="text/babel">
+// ============================================================
+// CLYNE WEBSITE — Single-page app with hash routing
+// All pages live in one shell. Navigation is real.
+// ============================================================
+
+const ACCENT = '#2FA4A0';
+
+// Normalize the many ways a route can be expressed
+const ROUTE_MAP = {
+  '': 'home', 'home': 'home', 'home-split': 'home-split',
+  'chat': 'chat',
+  'dashboard': 'dashboard',
+  'glp1': 'glp1', 'weight-loss': 'weight-loss', 'wl': 'weight-loss',
+  'hair': 'hair',
+  'sexual-wellness': 'sexual-wellness', 'sex': 'sexual-wellness',
+  'longevity': 'longevity', 'long': 'longevity',
+  'product': 'product',
+  'pricing': 'pricing', 'treatments': 'home', 'platform': 'home', 'science': 'home',
+  'intake': 'intake',
+  'physician': 'physician',
+};
+
+// ── Intake multi-step flow ────────────────────────────────────
+function IntakeFlow({ onNav }) {
+  const [step, setStep] = React.useState(0);
+  const C = window.CLYNE;
+
+  const steps = [
+    { label: 'Goal',    Comp: window.IntakeGoal    },
+    { label: 'Metrics', Comp: window.IntakeMetrics  },
+    { label: 'History', Comp: window.IntakeHistory  },
+    { label: 'Review',  Comp: window.IntakeReview   },
+  ];
+
+  const { label, Comp } = steps[step];
+  const isLast = step === steps.length - 1;
+
+  return (
+    <div style={{ minHeight: '100vh', background: C.paper, display: 'flex', flexDirection: 'column', fontFamily: "'Geist', sans-serif" }}>
+      {/* Top bar */}
+      <div style={{
+        padding: '14px 36px', borderBottom: `1px solid ${C.ink08}`,
+        display: 'flex', alignItems: 'center', gap: 24,
+        position: 'sticky', top: 0, background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(18px)', zIndex: 40,
+      }}>
+        <span onClick={() => onNav('home')} style={{ fontWeight: 600, letterSpacing: '-0.055em', fontSize: 20, cursor: 'pointer', color: C.ink }}>
+          clyne<sup style={{ fontSize: 8, verticalAlign: 'top' }}>™</sup>
+        </span>
+        <div style={{ flex: 1 }}/>
+        {/* Step indicators */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {steps.map((s, i) => (
+            <React.Fragment key={s.label}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{
+                  width: 24, height: 24, borderRadius: 999,
+                  background: i < step ? ACCENT : (i === step ? C.ink : C.ink08),
+                  color: i < step ? C.dark : (i === step ? C.paper : C.ink40),
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontFamily: "'Geist Mono', monospace", fontSize: 10, fontWeight: 500,
+                  transition: 'all 0.2s',
+                }}>
+                  {i < step ? '✓' : i + 1}
+                </div>
+                <span style={{
+                  fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.12em',
+                  color: i === step ? C.ink : C.ink40,
+                  textTransform: 'uppercase',
+                }}>{s.label}</span>
+              </div>
+              {i < steps.length - 1 && (
+                <div style={{ width: 24, height: 1, background: i < step ? ACCENT : C.ink08, margin: '0 2px' }}/>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+        <div style={{ flex: 1 }}/>
+        <span onClick={() => onNav('home')} style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: C.ink40, cursor: 'pointer' }}>
+          SAVE & EXIT
+        </span>
+      </div>
+
+      {/* Step content */}
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 36px' }}>
+        <div style={{ width: 660, maxWidth: '100%' }}>
+          <div style={{ height: 680, position: 'relative' }}>
+            <Comp
+              onPrev={step > 0 ? () => setStep(step - 1) : () => onNav('home')}
+              onNext={isLast ? () => onNav('dashboard') : () => setStep(step + 1)}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Physician portal wrapper ──────────────────────────────────
+function PhysicianWrapper({ onNav }) {
+  const PhysicianPortal = window.PhysicianPortal;
+  return (
+    <div style={{ height: '100vh', overflow: 'hidden' }}>
+      <PhysicianPortal/>
+    </div>
+  );
+}
+
+// ── Main App router ───────────────────────────────────────────
+function App() {
+  const [route, setRoute] = React.useState(() => {
+    const hash = window.location.hash.slice(1);
+    return ROUTE_MAP[hash] || 'home';
+  });
+  const [chatQuery, setChatQuery] = React.useState('');
+
+  // Listen for hash changes (back/forward, manual edits)
+  React.useEffect(() => {
+    const handler = () => {
+      const hash = window.location.hash.slice(1);
+      setRoute(ROUTE_MAP[hash] || 'home');
+    };
+    window.addEventListener('hashchange', handler);
+    return () => window.removeEventListener('hashchange', handler);
+  }, []);
+
+  function navigate(r, q) {
+    const mapped = ROUTE_MAP[r] || r;
+    setChatQuery(q || '');
+    setRoute(mapped);
+    window.location.hash = r;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // Resolve window.* components lazily (they're set by IIFE scripts)
+  const GLP1Page          = window.GLP1Page;
+  const WeightLossPage    = window.WeightLossPage;
+  const HairPage          = window.HairPage;
+  const SexualWellnessPage = window.SexualWellnessPage;
+  const LongevityPage     = window.LongevityPage;
+  const ProductPage       = window.ProductPage;
+  const PricingPage       = window.PricingPage;
+
+  switch (route) {
+    case 'home':
+      return <HomePage onNav={navigate} accent={ACCENT} hero="search"/>;
+    case 'home-split':
+      return <HomePage onNav={navigate} accent={ACCENT} hero="split"/>;
+    case 'chat':
+      return <ChatPage onNav={navigate} accent={ACCENT} initialQ={chatQuery}/>;
+    case 'dashboard':
+      return <div data-dark><DashboardPage onNav={navigate} accent={ACCENT} theme="dark"/></div>;
+    case 'glp1':
+      return <GLP1Page onNav={navigate}/>;
+    case 'weight-loss':
+      return <WeightLossPage onNav={navigate}/>;
+    case 'hair':
+      return <HairPage onNav={navigate}/>;
+    case 'sexual-wellness':
+      return <SexualWellnessPage onNav={navigate}/>;
+    case 'longevity':
+      return <LongevityPage onNav={navigate}/>;
+    case 'product':
+      return <ProductPage onNav={navigate}/>;
+    case 'pricing':
+      return <PricingPage onNav={navigate}/>;
+    case 'intake':
+      return <IntakeFlow onNav={navigate}/>;
+    case 'physician':
+      return <PhysicianWrapper onNav={navigate}/>;
+    default:
+      return <HomePage onNav={navigate} accent={ACCENT} hero="search"/>;
+  }
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

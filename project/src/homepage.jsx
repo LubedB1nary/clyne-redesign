@@ -49,7 +49,7 @@ function TopBar({ onNav, route, darkMode }) {
           </div>
           <nav style={{ display: 'flex', gap: 4 }}>
             {links.map(l => (
-              <button key={l.id} style={{
+              <button key={l.id} onClick={() => onNav(l.id)} style={{
                 padding: '7px 14px', borderRadius: 999, border: 'none',
                 background: 'transparent', color: dk ? C.darkInk : C.ink80,
                 fontFamily: "'Geist', sans-serif", fontSize: 14, letterSpacing: '-0.01em', cursor: 'pointer',
@@ -398,7 +398,7 @@ function Treatments({ onNav, accent }) {
             const span = it.size === 'lg' ? 'span 3' : (i === 1 ? 'span 3' : 'span 2');
             const rowSpan = it.size === 'lg' ? 'span 2' : 'span 1';
             return (
-              <TreatmentCard key={it.id} item={it} accent={accent}
+              <TreatmentCard key={it.id} item={it} accent={accent} onNav={onNav}
                 style={{ gridColumn: span, gridRow: rowSpan }}/>
             );
           })}
@@ -408,16 +408,18 @@ function Treatments({ onNav, accent }) {
   );
 }
 
-function TreatmentCard({ item, accent, style }) {
+function TreatmentCard({ item, accent, style, onNav }) {
   const lg = item.size === 'lg';
+  const nav = onNav || (() => {});
   return (
-    <div style={{
+    <div onClick={() => !item.soon && nav(item.id)} style={{
       position: 'relative', overflow: 'hidden',
       background: lg ? C.ink : C.bone,
       color: lg ? C.paper : C.ink,
       border: `1px solid ${lg ? 'rgba(255,255,255,0.08)' : C.ink08}`,
       padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
       cursor: 'pointer',
+      transition: 'transform 0.15s, box-shadow 0.15s',
       ...style,
     }}>
       {item.tag && (
