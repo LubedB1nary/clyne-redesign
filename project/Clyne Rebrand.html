@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Clyne — Rebrand Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,300..700;1,300..700&family=Geist+Mono:wght@400;500&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #f0eee9; }
+  * { box-sizing: border-box; }
+  h1,h2,h3,h4,p { margin: 0; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="board-extras.jsx"></script>
+<script type="text/babel" src="src/category-pages.jsx"></script>
+
+<script type="text/babel">
+// ============================================================
+// CLYNE REBRAND — DESIGN BOARD
+// Figma-style layout of the whole system: marketing, AI chat, and
+// patient dashboard. Each artboard is a live iframe into pages/view.html
+// with query params that pin accent, hero variant, chat state, and theme.
+// ============================================================
+
+const TWEAKS = /*EDITMODE-BEGIN*/{
+  "accent": "#2FA4A0",
+  "showAnnotations": true,
+  "boardDensity": "comfortable"
+}/*EDITMODE-END*/;
+
+const ACCENT = TWEAKS.accent;
+
+// ——— Artboard iframe wrapper ———
+// The child pages are fixed-viewport React apps. We render them at
+// their true pixel size and let the design canvas handle zoom.
+// NOTE: loading="lazy" keeps cold-start snappy when you have lots of boards.
+function Frame({ v, accent = ACCENT, hero, dashTheme, chatState, extra = '' }) {
+  const q = new URLSearchParams({ v, accent, ...(hero && { hero }), ...(dashTheme && { dashTheme }), ...(chatState && { chatState }) }).toString();
+  return (
+    <iframe
+      data-frame="artboard"
+      src={`pages/view.html?${q}${extra}`}
+      loading="lazy"
+      style={{ border: 'none', width: '100%', height: '100%', display: 'block', background: '#fff' }}
+    />
+  );
+}
+
+// ——— Static artboards (for type / color / logo — no iframe needed) ———
+const C = {
+  teal: '#2FA4A0', tealDeep: '#1F7A77', tealSoft: '#D4EBE9', tealMist: '#EAF4F3',
+  ink: '#0B1010', bone: '#F6F3EE', sand: '#EDE8DF', paper: '#FFFFFF', dark: '#0A0E0E',
+};
+
+function Wordmark({ color = C.teal, height = 64, tm = true }) {
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'flex-start', gap: 4,
+      fontFamily: "'Geist', system-ui, sans-serif",
+      fontWeight: 600, letterSpacing: '-0.055em',
+      fontSize: height, lineHeight: 1, color,
+    }}>
+      <span>clyne</span>
+      {tm && <sup style={{ fontSize: height * 0.32, fontWeight: 500, letterSpacing: 0, marginTop: height * 0.12 }}>™</sup>}
+    </span>
+  );
+}
+
+function BrandBoard() {
+  return (
+    <div style={{ height: '100%', background: C.bone, padding: 40, display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>CLYNE · WORDMARK</div>
+        <div style={{ marginTop: 18, display: 'flex', gap: 44, alignItems: 'end' }}>
+          <Wordmark color={C.ink} height={96}/>
+          <Wordmark color={C.teal} height={56}/>
+          <div style={{ background: C.ink, padding: '12px 18px' }}>
+            <Wordmark color={C.paper} height={40}/>
+          </div>
+        </div>
+      </div>
+      <div style={{ height: 1, background: 'rgba(11,16,16,0.08)' }}/>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 40 }}>
+        <div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>HERO TYPE — GEIST 500, ITALIC ACCENT</div>
+          <div style={{ marginTop: 14, fontFamily: "'Geist', sans-serif", fontWeight: 500, letterSpacing: '-0.04em', fontSize: 90, lineHeight: 0.95 }}>
+            A smarter way<br/>to <span style={{ fontStyle: 'italic', color: C.teal }}>get better.</span>
+          </div>
+        </div>
+        <div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>TYPE SCALE</div>
+          <div style={{ marginTop: 14, display: 'grid', gap: 10 }}>
+            {[
+              ['Display / 104', 104, 500, "-0.04em"],
+              ['Headline / 54', 54, 500, "-0.035em"],
+              ['Title / 28', 28, 500, "-0.02em"],
+              ['Body / 16', 16, 400, "-0.01em"],
+              ['Mono label', 11, 500, "0.14em", true],
+            ].map(([l, sz, w, ls, mono]) => (
+              <div key={l} style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.4)', width: 110, textTransform: 'uppercase' }}>{l}</span>
+                <span style={{
+                  fontFamily: mono ? "'Geist Mono', monospace" : "'Geist', sans-serif",
+                  fontSize: sz, fontWeight: w, letterSpacing: ls, color: C.ink, lineHeight: 1,
+                  textTransform: mono ? 'uppercase' : 'none',
+                }}>
+                  {mono ? 'SECTION · 01 — TREATMENTS' : 'The quick brown fox'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div style={{ height: 1, background: 'rgba(11,16,16,0.08)' }}/>
+      <div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>PALETTE</div>
+        <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 10 }}>
+          {[
+            { l: 'Teal · primary', v: '#2FA4A0', on: '#fff' },
+            { l: 'Teal deep', v: '#1F7A77', on: '#fff' },
+            { l: 'Teal mist', v: '#EAF4F3', on: '#0B1010' },
+            { l: 'Ink', v: '#0B1010', on: '#fff' },
+            { l: 'Bone', v: '#F6F3EE', on: '#0B1010' },
+            { l: 'Sand', v: '#EDE8DF', on: '#0B1010' },
+            { l: 'Deep space', v: '#0A0E0E', on: '#fff' },
+          ].map(c => (
+            <div key={c.v} style={{ background: c.v, color: c.on, padding: 14, height: 120, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', border: '1px solid rgba(11,16,16,0.08)' }}>
+              <span style={{ fontFamily: "'Geist', sans-serif", fontSize: 13, fontWeight: 500, letterSpacing: '-0.01em' }}>{c.l}</span>
+              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.08em', opacity: 0.7 }}>{c.v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PrinciplesBoard() {
+  const principles = [
+    { n: '01', t: 'AI is the product', d: 'The concierge is not a feature — it is the primary interface to care. Every surface starts from a prompt or returns to one.' },
+    { n: '02', t: 'Clinical, not cute', d: 'Warm neutrals + ink + a single teal accent. Geist. No aspirational photography of stock patients on beaches.' },
+    { n: '03', t: 'Show your work', d: 'AI outputs always carry their provenance — labs source, trial citation, draft-for-review. Trust is earned with receipts.' },
+    { n: '04', t: 'Compression over beauty', d: 'Information density is a feature. The dashboard shows ~12 datapoints above the fold. Pretty comes from typography + rhythm, not chrome.' },
+    { n: '05', t: 'Follow-through', d: 'Every insight has a next step. Every next step has an owner (you, AI, or physician) and a timestamp.' },
+  ];
+  return (
+    <div style={{ height: '100%', background: C.paper, padding: 44, display: 'flex', flexDirection: 'column', overflow: 'auto' }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>DESIGN PRINCIPLES</div>
+      <h2 style={{ fontFamily: "'Geist', sans-serif", fontWeight: 500, letterSpacing: '-0.035em', fontSize: 56, lineHeight: 1.02, marginTop: 10, maxWidth: 720, textWrap: 'balance' }}>
+        Five rules every screen must <span style={{ fontStyle: 'italic', color: C.teal }}>earn.</span>
+      </h2>
+      <div style={{ marginTop: 40, borderTop: '1px solid rgba(11,16,16,0.1)' }}>
+        {principles.map(p => (
+          <div key={p.n} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 2.2fr', gap: 28, padding: '24px 0', borderBottom: '1px solid rgba(11,16,16,0.1)' }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 12, color: C.teal, letterSpacing: '0.14em' }}>{p.n}</div>
+            <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 26, fontWeight: 500, letterSpacing: '-0.025em', lineHeight: 1.1 }}>{p.t}</div>
+            <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 16, color: 'rgba(11,16,16,0.7)', lineHeight: 1.55 }}>{p.d}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ——— System map / architecture ———
+function SystemMapBoard() {
+  const node = (t, sub, dark) => (
+    <div style={{
+      background: dark ? C.ink : C.paper, color: dark ? C.paper : C.ink,
+      border: `1px solid ${dark ? C.ink : 'rgba(11,16,16,0.12)'}`,
+      padding: '12px 14px', minWidth: 160,
+    }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, letterSpacing: '0.14em', color: dark ? 'rgba(255,255,255,0.5)' : 'rgba(11,16,16,0.5)' }}>{sub}</div>
+      <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 15, fontWeight: 500, letterSpacing: '-0.01em', marginTop: 2 }}>{t}</div>
+    </div>
+  );
+  const Arrow = ({ w = 40 }) => (
+    <svg width={w} height={14} viewBox={`0 0 ${w} 14`} style={{ color: 'rgba(11,16,16,0.35)', flexShrink: 0 }}>
+      <path d={`M2 7h${w - 10}`} stroke="currentColor" strokeWidth="1.2" fill="none"/>
+      <path d={`M${w - 10} 2l5 5-5 5`} stroke="currentColor" strokeWidth="1.2" fill="none"/>
+    </svg>
+  );
+  return (
+    <div style={{ height: '100%', background: C.bone, padding: 40, overflow: 'auto' }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>FLOW · PATIENT JOURNEY</div>
+      <h2 style={{ fontFamily: "'Geist', sans-serif", fontWeight: 500, letterSpacing: '-0.035em', fontSize: 44, marginTop: 8, lineHeight: 1 }}>
+        From prompt to prescription.
+      </h2>
+      <div style={{ marginTop: 36, display: 'flex', alignItems: 'center', gap: 0, flexWrap: 'wrap' }}>
+        {node('Homepage', '01 / DISCOVERY')}
+        <Arrow/>
+        {node('Clyne AI', '02 / TRIAGE', true)}
+        <Arrow/>
+        {node('Intake flow', '03 / CAPTURE')}
+        <Arrow/>
+        {node('Physician review', '04 / CLINICAL', true)}
+        <Arrow/>
+        {node('Pharmacy ships', '05 / FULFILL')}
+        <Arrow/>
+        {node('Dashboard', '06 / RETAIN', true)}
+      </div>
+      <div style={{ marginTop: 48, fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>BRANCHES FROM CHAT</div>
+      <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+        {[
+          { t: 'Product page', sub: '/products/:id' },
+          { t: 'Lab panel', sub: '/dashboard/labs' },
+          { t: 'Intake (branched)', sub: '/intake/:cat' },
+          { t: 'Care plan draft', sub: 'MODAL → Rx' },
+        ].map(x => node(x.t, x.sub))}
+      </div>
+      <div style={{ marginTop: 44, padding: 20, background: C.ink, color: C.paper }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(255,255,255,0.5)' }}>THE HYPOTHESIS</div>
+        <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 22, fontWeight: 500, letterSpacing: '-0.02em', marginTop: 8, maxWidth: 760, lineHeight: 1.3, textWrap: 'balance' }}>
+          Most telehealth brands sell a category. Clyne sells a
+          <span style={{ color: C.teal, fontStyle: 'italic' }}> conversation</span> — 
+          and the conversation knows when to hand off to a human.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Chat-state micro artboards (small scripted moments)
+function ChatStateCard({ label, children }) {
+  return (
+    <div style={{ height: '100%', background: C.paper, padding: 32, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>{label}</div>
+      <div style={{ marginTop: 18, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const Bubble = ({ mine, children, card }) => (
+  <div style={{ display: 'flex', justifyContent: mine ? 'flex-end' : 'flex-start' }}>
+    <div style={{
+      maxWidth: '86%',
+      background: mine ? C.ink : (card ? C.paper : C.bone),
+      color: mine ? C.paper : C.ink,
+      border: card ? '1px solid rgba(11,16,16,0.08)' : 'none',
+      padding: card ? 14 : '10px 13px',
+      borderRadius: 14,
+      fontFamily: "'Geist', sans-serif", fontSize: 14, lineHeight: 1.5, letterSpacing: '-0.01em',
+    }}>{children}</div>
+  </div>
+);
+
+function ChatEmptyState() {
+  return (
+    <ChatStateCard label="STATE · EMPTY / COLD START">
+      <div style={{ fontFamily: "'Geist', sans-serif", fontWeight: 500, letterSpacing: '-0.03em', fontSize: 40, lineHeight: 1 }}>
+        How can we <span style={{ fontStyle: 'italic', color: C.teal }}>help?</span>
+      </div>
+      <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 14, color: 'rgba(11,16,16,0.6)', maxWidth: 440, lineHeight: 1.5 }}>
+        Ask anything about treatments, dosing, costs, or your own health. Clyne AI opens the relevant page beside this chat.
+      </div>
+      <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        {['What GLP-1 is right for me?', "Pill vs injection — what's better?", 'Explain my A1c of 6.3', 'How does Clyne compare to LillyDirect?'].map(c => (
+          <div key={c} style={{ padding: '12px 14px', border: '1px solid rgba(11,16,16,0.08)', fontFamily: "'Geist', sans-serif", fontSize: 13, color: C.ink, letterSpacing: '-0.01em', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>{c}</span><span style={{ color: 'rgba(11,16,16,0.4)' }}>↗</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 'auto', padding: 12, border: '1px solid rgba(11,16,16,0.15)', borderRadius: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span style={{ color: C.teal, fontSize: 14 }}>✦</span>
+        <span style={{ flex: 1, color: 'rgba(11,16,16,0.4)', fontSize: 14 }}>Ask Clyne AI anything…</span>
+        <span style={{ width: 28, height: 28, borderRadius: 14, background: C.ink, color: C.paper, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>↑</span>
+      </div>
+    </ChatStateCard>
+  );
+}
+
+function ChatVoiceState() {
+  return (
+    <ChatStateCard label="STATE · VOICE INPUT">
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22 }}>
+        <div style={{ position: 'relative', width: 160, height: 160 }}>
+          {[0, 1, 2].map(i => (
+            <div key={i} style={{
+              position: 'absolute', inset: -i * 20, borderRadius: '50%',
+              border: `1px solid ${C.teal}${60 - i * 20}`,
+              animation: `pulse ${1.8 + i * 0.3}s ease-out infinite`,
+            }}/>
+          ))}
+          <div style={{ position: 'absolute', inset: 30, borderRadius: '50%', background: C.teal, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 20px 50px -10px ${C.teal}60` }}>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </div>
+        </div>
+        <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 22, fontWeight: 500, letterSpacing: '-0.02em', textAlign: 'center', maxWidth: 360, textWrap: 'balance' }}>
+          "I've been feeling nauseous since my dose bumped up Monday…"
+        </div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.4)' }}>LISTENING · HIPAA ENCRYPTED</div>
+      </div>
+      <style>{`@keyframes pulse { 0%{opacity:0.6;transform:scale(1)} 100%{opacity:0;transform:scale(1.4)} }`}</style>
+    </ChatStateCard>
+  );
+}
+
+function ChatHandoffState() {
+  return (
+    <ChatStateCard label="STATE · HANDOFF TO PHYSICIAN">
+      <Bubble mine>My dose bumped up and I can't keep food down. Should I call in sick tomorrow?</Bubble>
+      <Bubble>
+        I'm going to pause here — persistent vomiting on day 3 of a new dose is worth a real clinician's eye, not mine.
+        I've pinged <b>Dr. Chen</b>. She's online. I'll summarize your past 7 days for her so you don't have to.
+      </Bubble>
+      <div style={{ padding: 14, background: C.ink, color: C.paper, borderRadius: 14 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: C.teal }}>HANDOFF · LIVE</div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8 }}>
+          <div style={{ width: 32, height: 32, borderRadius: 16, background: `linear-gradient(135deg,${C.teal},${C.tealDeep})` }}/>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 14, fontWeight: 500, letterSpacing: '-0.01em' }}>Dr. Priya Chen, MD</div>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.5)' }}>GLP-1 LEAD · ETA 3 MIN</div>
+          </div>
+          <div style={{ width: 8, height: 8, borderRadius: 4, background: C.teal }}/>
+        </div>
+      </div>
+      <div style={{ marginTop: 'auto', padding: 10, border: '1px dashed rgba(11,16,16,0.2)', borderRadius: 10, fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'rgba(11,16,16,0.5)', textAlign: 'center' }}>
+        CHAT LOCKED FOR AI UNTIL PROVIDER JOINS
+      </div>
+    </ChatStateCard>
+  );
+}
+
+// ——— Dashboard variant micro artboards (single-widget zoom-ins) ———
+function SymptomRadarCard() {
+  // Simple 8-axis radar
+  const axes = ['NAUSEA', 'FATIGUE', 'HUNGER', 'MOOD', 'SLEEP', 'GI', 'ENERGY', 'FOCUS'];
+  const thisWeek = [0.25, 0.4, 0.2, 0.7, 0.55, 0.3, 0.7, 0.75];
+  const lastWeek = [0.55, 0.6, 0.5, 0.5, 0.45, 0.55, 0.5, 0.55];
+  const cx = 180, cy = 180, R = 130;
+  const toPt = (v, i) => {
+    const a = (i / axes.length) * Math.PI * 2 - Math.PI / 2;
+    return [cx + Math.cos(a) * v * R, cy + Math.sin(a) * v * R];
+  };
+  const poly = (vals) => vals.map((v, i) => toPt(v, i).join(',')).join(' ');
+  return (
+    <div style={{ height: '100%', background: C.paper, padding: 28, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>AI · SYMPTOM RADAR</div>
+      <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 22, fontWeight: 500, letterSpacing: '-0.02em', marginTop: 4 }}>This week vs. last</div>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <svg viewBox="0 0 360 360" style={{ width: '100%', maxWidth: 340 }}>
+          {[0.25, 0.5, 0.75, 1].map(r => (
+            <polygon key={r} points={axes.map((_, i) => toPt(r, i).join(',')).join(' ')} fill="none" stroke="rgba(11,16,16,0.08)" strokeWidth="0.8"/>
+          ))}
+          {axes.map((_, i) => {
+            const [x, y] = toPt(1, i);
+            return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(11,16,16,0.06)"/>;
+          })}
+          <polygon points={poly(lastWeek)} fill="rgba(11,16,16,0.06)" stroke="rgba(11,16,16,0.2)" strokeDasharray="4 4"/>
+          <polygon points={poly(thisWeek)} fill={`${C.teal}40`} stroke={C.teal} strokeWidth="1.6"/>
+          {thisWeek.map((v, i) => {
+            const [x, y] = toPt(v, i);
+            return <circle key={i} cx={x} cy={y} r="3" fill={C.teal}/>;
+          })}
+          {axes.map((a, i) => {
+            const [x, y] = toPt(1.14, i);
+            return <text key={a} x={x} y={y} textAnchor="middle" dominantBaseline="middle" style={{ fontFamily: 'Geist Mono, monospace', fontSize: 9, letterSpacing: '0.1em', fill: 'rgba(11,16,16,0.6)' }}>{a}</text>;
+          })}
+        </svg>
+      </div>
+      <div style={{ display: 'flex', gap: 16, fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'rgba(11,16,16,0.6)' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 10, height: 10, background: `${C.teal}40`, border: `1px solid ${C.teal}` }}/>THIS WEEK</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 10, height: 10, background: 'rgba(11,16,16,0.06)', border: '1px dashed rgba(11,16,16,0.3)' }}/>LAST WEEK</span>
+      </div>
+    </div>
+  );
+}
+
+function AICoachMiniCard() {
+  return (
+    <div style={{ height: '100%', background: C.ink, color: C.paper, padding: 28, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', background: `${C.teal}20`, color: C.teal, fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', borderRadius: 999 }}>
+          <span>✦</span> CLYNE AI · 6:14 AM
+        </span>
+        <h3 style={{ fontFamily: "'Geist', sans-serif", fontSize: 26, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.12, marginTop: 18, textWrap: 'balance' }}>
+          You're tracking ahead of schedule — but your sleep has trended down 3 nights running.
+        </h3>
+        <p style={{ fontFamily: "'Geist', sans-serif", fontSize: 14, color: 'rgba(255,255,255,0.65)', marginTop: 14, lineHeight: 1.55 }}>
+          I've drafted a note to Dr. Chen asking whether to hold at 7mg for another week. Send, edit, or dismiss.
+        </p>
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button style={{ padding: '10px 14px', border: 'none', background: C.teal, color: C.dark, fontFamily: "'Geist', sans-serif", fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>Send to Dr. Chen →</button>
+        <button style={{ padding: '10px 14px', border: '1px solid rgba(255,255,255,0.2)', background: 'transparent', color: C.paper, fontFamily: "'Geist', sans-serif", fontSize: 13, cursor: 'pointer' }}>Edit draft</button>
+      </div>
+    </div>
+  );
+}
+
+function TrajectoryCard() {
+  const W = 400, H = 220, PAD = 20;
+  const actual = [220, 218, 215, 212, 210, 207, 205, 202];
+  const projection = [202, 200, 197, 195, 192, 190, 187, 185];
+  const all = [...actual, ...projection];
+  const min = Math.min(...all) - 3, max = Math.max(...all) + 3;
+  const scale = (arr, offset = 0) => arr.map((v, i) => {
+    const x = PAD + ((i + offset) / (actual.length + projection.length - 1)) * (W - PAD * 2);
+    const y = PAD + (1 - (v - min) / (max - min)) * (H - PAD * 2);
+    return [x, y];
+  });
+  const a = scale(actual);
+  const p = scale(projection, actual.length - 1);
+  const pathD = (pts) => pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0]} ${pt[1]}`).join(' ');
+  return (
+    <div style={{ height: '100%', background: C.paper, padding: 28, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>12-WEEK TRAJECTORY</div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, marginTop: 6 }}>
+        <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 52, fontWeight: 500, letterSpacing: '-0.03em', lineHeight: 1 }}>
+          202<span style={{ fontSize: 18, color: 'rgba(11,16,16,0.5)', marginLeft: 4 }}>lbs</span>
+        </div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: C.teal, letterSpacing: '0.1em' }}>↓ 18 LBS · WK 8</div>
+      </div>
+      <div style={{ flex: 1, marginTop: 20, display: 'flex', alignItems: 'center' }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%' }}>
+          <defs>
+            <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor={C.teal} stopOpacity="0.25"/>
+              <stop offset="100%" stopColor={C.teal} stopOpacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d={`${pathD(a)} L${a[a.length - 1][0]} ${H - PAD} L${a[0][0]} ${H - PAD}Z`} fill="url(#fill)"/>
+          <path d={pathD(a)} stroke={C.teal} strokeWidth="2" fill="none"/>
+          <path d={pathD(p)} stroke={C.teal} strokeWidth="2" fill="none" strokeDasharray="5 5" opacity="0.5"/>
+          <circle cx={a[a.length - 1][0]} cy={a[a.length - 1][1]} r="5" fill={C.teal}/>
+          <text x={a[a.length - 1][0] + 12} y={a[a.length - 1][1] + 4} style={{ fontFamily: 'Geist Mono, monospace', fontSize: 10, fill: C.ink, letterSpacing: '0.1em' }}>NOW</text>
+          <text x={p[p.length - 1][0] - 8} y={p[p.length - 1][1] + 4} textAnchor="end" style={{ fontFamily: 'Geist Mono, monospace', fontSize: 10, fill: 'rgba(11,16,16,0.5)', letterSpacing: '0.1em' }}>185 · PROJ.</text>
+        </svg>
+      </div>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.12em', color: 'rgba(11,16,16,0.5)', display: 'flex', justifyContent: 'space-between' }}>
+        <span>WK 0</span><span>WK 8 · NOW</span><span>WK 16</span>
+      </div>
+    </div>
+  );
+}
+
+// ——— Post-its ———
+function Note({ children, ...pos }) {
+  return <DCPostIt {...pos}>{children}</DCPostIt>;
+}
+
+// ============================================================
+// BOARD
+// ============================================================
+function Board() {
+  const showNotes = TWEAKS.showAnnotations;
+  return (
+    <DesignCanvas>
+
+      {/* ============ 00 BRAND ============ */}
+      <DCSection id="brand" title="Brand foundations" subtitle="Wordmark, type scale, palette, design principles — the rules before the screens.">
+        <DCArtboard id="wordmark" label="Wordmark & type" width={960} height={720}>
+          <BrandBoard/>
+        </DCArtboard>
+        <DCArtboard id="principles" label="Design principles" width={720} height={720}>
+          <PrinciplesBoard/>
+        </DCArtboard>
+        <DCArtboard id="map" label="System map" width={960} height={720}>
+          <SystemMapBoard/>
+        </DCArtboard>
+      </DCSection>
+
+      {/* ============ 01 MARKETING ============ */}
+      <DCSection id="marketing" title="Marketing — clynehealth.com" subtitle="Public homepage. Two hero directions, full-page scroll, and theme explorations.">
+        <DCArtboard id="home-search" label="A — Search-first hero" width={1440} height={2400}>
+          <Frame v="home" hero="search"/>
+        </DCArtboard>
+        <DCArtboard id="home-split" label="B — Split chat demo" width={1440} height={2400}>
+          <Frame v="home" hero="split"/>
+        </DCArtboard>
+        <DCArtboard id="home-ember" label="C — Ember accent" width={1440} height={2400}>
+          <Frame v="home" hero="search" accent="#E56B4B"/>
+        </DCArtboard>
+        <DCArtboard id="home-cobalt" label="D — Cobalt accent" width={1440} height={2400}>
+          <Frame v="home" hero="search" accent="#3E6CF5"/>
+        </DCArtboard>
+        {showNotes && <Note top={-20} right={80} rotate={3} width={220}>
+          Heroes A & B are live. The tweak panel in the prototype cycles them; here we just pin both so we can argue with them.
+        </Note>}
+      </DCSection>
+
+      {/* ============ 02 AI CONCIERGE ============ */}
+      <DCSection id="chat" title="Clyne AI — concierge chat" subtitle="The flagship surface. Split-screen preview, in-chat tool cards, voice, handoff.">
+        <DCArtboard id="chat-cold" label="Empty / cold start" width={720} height={900}>
+          <ChatEmptyState/>
+        </DCArtboard>
+        <DCArtboard id="chat-live" label="Live — GLP-1 conversation" width={1440} height={900}>
+          <Frame v="chat" chatState="sent"/>
+        </DCArtboard>
+        <DCArtboard id="chat-voice" label="Voice input" width={720} height={900}>
+          <ChatVoiceState/>
+        </DCArtboard>
+        <DCArtboard id="chat-handoff" label="Physician handoff" width={720} height={900}>
+          <ChatHandoffState/>
+        </DCArtboard>
+        {showNotes && <Note top={0} left={60} rotate={-3} width={240}>
+          The split-screen is the bet. Chat on the left, live preview on the right. Feels like a workspace, not a support widget.
+        </Note>}
+      </DCSection>
+
+      {/* ============ 03 DASHBOARD ============ */}
+      <DCSection id="dashboard" title="Patient dashboard" subtitle="Post-prescription home. AI Coach, Symptom Radar, trajectory, treatment-aware chat FAB.">
+        <DCArtboard id="dash-light" label="Light · Today tab" width={1440} height={1600}>
+          <Frame v="dashboard" dashTheme="light"/>
+        </DCArtboard>
+        <DCArtboard id="dash-dark" label="Dark · Today tab" width={1440} height={1600}>
+          <Frame v="dashboard" dashTheme="dark"/>
+        </DCArtboard>
+        <DCArtboard id="dash-coach" label="Component · AI Coach" width={520} height={420}>
+          <AICoachMiniCard/>
+        </DCArtboard>
+        <DCArtboard id="dash-radar" label="Component · Symptom Radar" width={520} height={480}>
+          <SymptomRadarCard/>
+        </DCArtboard>
+        <DCArtboard id="dash-trajectory" label="Component · 12-wk trajectory" width={640} height={380}>
+          <TrajectoryCard/>
+        </DCArtboard>
+        {showNotes && <Note top={-10} right={140} rotate={2} width={220}>
+          Dark theme is the premium tier's default. Light for clinical-daylight use. Both real — toggle doesn't fake anything.
+        </Note>}
+      </DCSection>
+
+      {/* ============ 04 PRODUCT DETAIL ============ */}
+      <DCSection id="product" title="Product detail — Foundayo" subtitle="Dedicated page for the flagship oral GLP-1. Clinical evidence up front, no stock photography.">
+        <DCArtboard id="product-foundayo" label="Foundayo — full page" width={1440} height={2400}>
+          <window.ProductPage/>
+        </DCArtboard>
+        <DCArtboard id="product-pricing" label="Pricing page" width={1440} height={1800}>
+          <window.PricingPage/>
+        </DCArtboard>
+        {showNotes && <Note top={0} left={60} rotate={-2} width={230}>
+          Pricing is a separate page because the hero rule is "pay for meds, not to talk." That needs its own headline.
+        </Note>}
+      </DCSection>
+
+      {/* ============ 04b TREATMENT CATEGORIES ============ */}
+      <DCSection id="categories" title="Treatment category pages" subtitle="Five category landings, each with its own voice. Same type system, different emotional register.">
+        <DCArtboard id="cat-glp1" label="GLP-1 · editorial dossier" width={1440} height={2600}>
+          <window.GLP1Page/>
+        </DCArtboard>
+        <DCArtboard id="cat-weight" label="Weight loss · 12-week program" width={1440} height={2600}>
+          <window.WeightLossPage/>
+        </DCArtboard>
+        <DCArtboard id="cat-hair" label="Hair · regrowth protocol" width={1440} height={2400}>
+          <window.HairPage/>
+        </DCArtboard>
+        <DCArtboard id="cat-sexual" label="Sexual wellness · discreet" width={1440} height={2400}>
+          <window.SexualWellnessPage/>
+        </DCArtboard>
+        <DCArtboard id="cat-longevity" label="Longevity · biomarker panel" width={1440} height={2600}>
+          <window.LongevityPage/>
+        </DCArtboard>
+        {showNotes && <Note top={-20} right={80} rotate={3} width={240}>
+          Each category gets its own tone. GLP-1 reads like a dossier; Weight Loss is tabloid-loud; Hair is softer-botanical; Sexual Wellness is dark-discreet; Longevity is brutalist-clinical. All share Geist + the accent rules.
+        </Note>}
+      </DCSection>
+
+      {/* ============ 05 INTAKE ============ */}
+      <DCSection id="intake" title="Intake flow" subtitle="Adaptive 14-question questionnaire. AI pre-fills, pre-summarizes, and hands off to physician.">
+        <DCArtboard id="intake-1" label="01 — Goal" width={720} height={720}>
+          <window.IntakeGoal/>
+        </DCArtboard>
+        <DCArtboard id="intake-3" label="03 — Metrics" width={720} height={720}>
+          <window.IntakeMetrics/>
+        </DCArtboard>
+        <DCArtboard id="intake-7" label="07 — History (AI hints)" width={720} height={720}>
+          <window.IntakeHistory/>
+        </DCArtboard>
+        <DCArtboard id="intake-14" label="14 — Review & submit" width={720} height={720}>
+          <window.IntakeReview/>
+        </DCArtboard>
+        {showNotes && <Note top={-10} right={80} rotate={3} width={240}>
+          The magic: AI hints appear after every free-text field, showing what it flagged for the physician. Transparent reasoning = trust.
+        </Note>}
+      </DCSection>
+
+      {/* ============ 06 MOBILE ============ */}
+      <DCSection id="mobile" title="Mobile app" subtitle="The day-one surface. Dose reminder, AI nudges, labs, and care messaging.">
+        <DCArtboard id="mobile-home" label="Today · home" width={500} height={920}>
+          <window.MobileHome/>
+        </DCArtboard>
+        <DCArtboard id="mobile-push" label="Push notification · lock screen" width={500} height={920}>
+          <window.MobilePush/>
+        </DCArtboard>
+        {showNotes && <Note top={10} left={60} rotate={-4} width={220}>
+          Lock screen is where the brand actually lives for most days. Design the notification like a product, not a string.
+        </Note>}
+      </DCSection>
+
+      {/* ============ 07 EMAILS ============ */}
+      <DCSection id="email" title="Transactional & digest emails" subtitle="Order confirmations and weekly AI briefs. Same voice as in-app — no marketing tone drift.">
+        <DCArtboard id="email-receipt" label="Order confirmation" width={640} height={880}>
+          <window.EmailReceipt/>
+        </DCArtboard>
+        <DCArtboard id="email-digest" label="Weekly AI digest" width={640} height={880}>
+          <window.EmailDigest/>
+        </DCArtboard>
+      </DCSection>
+
+      {/* ============ 08 PHYSICIAN ============ */}
+      <DCSection id="physician" title="Physician portal" subtitle="Our clinicians' first screen. AI pre-summarizes every case so signoff averages 3 minutes.">
+        <DCArtboard id="physician-queue" label="Review queue — dark" width={1440} height={900}>
+          <window.PhysicianPortal/>
+        </DCArtboard>
+        {showNotes && <Note top={0} right={100} rotate={2} width={240}>
+          Clinicians are B2B users paid by the minute. Every design decision optimizes for cognitive load — the AI pre-summaries are the product.
+        </Note>}
+      </DCSection>
+
+      {/* ============ 09 EDGE STATES ============ */}
+      <DCSection id="edge" title="Empty & edge states" subtitle="The screens that earn trust: what happens when there's nothing to show, or the plan is paused.">
+        <DCArtboard id="edge-labs" label="No labs yet" width={720} height={720}>
+          <window.EmptyLabs/>
+        </DCArtboard>
+        <DCArtboard id="edge-paused" label="Plan paused" width={720} height={720}>
+          <window.PausedState/>
+        </DCArtboard>
+        <DCArtboard id="edge-lab-detail" label="HbA1c — back in range" width={720} height={720}>
+          <window.LabDetailBoard/>
+        </DCArtboard>
+        {showNotes && <Note top={-20} right={60} rotate={-3} width={240}>
+          Empty states are a brand moment. "No labs yet" isn't a dead end — it's the AI explaining what comes next.
+        </Note>}
+      </DCSection>
+
+    </DesignCanvas>
+  );
+}
+
+// ============================================================
+// APP SHELL — DesignCanvas + floating dock + tweaks
+// ============================================================
+function App() {
+  const [tweakOpen, setTweakOpen] = React.useState(false);
+  const [tweaks, setTweaks] = React.useState(TWEAKS);
+
+  React.useEffect(() => {
+    const onMsg = (e) => {
+      const d = e.data || {};
+      if (d.type === '__activate_edit_mode') setTweakOpen(true);
+      if (d.type === '__deactivate_edit_mode') setTweakOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  function setTweak(k, v) {
+    setTweaks(prev => {
+      const next = { ...prev, [k]: v };
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [k]: v } }, '*');
+      return next;
+    });
+  }
+
+  return (
+    <>
+      <Board/>
+      <TitleBar/>
+      {tweakOpen && <TweakPanel tweaks={tweaks} setTweak={setTweak} onClose={() => setTweakOpen(false)}/>}
+    </>
+  );
+}
+
+function TitleBar() {
+  return (
+    <div style={{
+      position: 'fixed', top: 20, left: 20, zIndex: 50,
+      background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(16px)',
+      border: '1px solid rgba(11,16,16,0.08)',
+      padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12,
+      fontFamily: "'Geist', sans-serif",
+      boxShadow: '0 4px 14px rgba(0,0,0,0.04)',
+    }}>
+      <Wordmark color={C.ink} height={18}/>
+      <div style={{ width: 1, height: 18, background: 'rgba(11,16,16,0.15)' }}/>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 500, letterSpacing: '-0.01em', color: C.ink }}>Rebrand · Design Board</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>V2 · DRAG · PINCH · CLICK-TO-FOCUS</div>
+      </div>
+    </div>
+  );
+}
+
+function TweakPanel({ tweaks, setTweak, onClose }) {
+  const accents = [
+    { l: 'Clyne teal', v: '#2FA4A0' },
+    { l: 'Jade', v: '#0F6E6A' },
+    { l: 'Mint', v: '#3DE0B5' },
+    { l: 'Cobalt', v: '#3E6CF5' },
+    { l: 'Ultraviolet', v: '#8B5CF6' },
+    { l: 'Ember', v: '#E56B4B' },
+  ];
+  return (
+    <div style={{
+      position: 'fixed', right: 20, top: 20, bottom: 20, width: 320, zIndex: 70,
+      background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(30px)',
+      border: '1px solid rgba(11,16,16,0.1)',
+      display: 'flex', flexDirection: 'column', overflow: 'hidden',
+      boxShadow: '0 40px 80px -20px rgba(0,0,0,0.3)',
+      fontFamily: "'Geist', sans-serif",
+    }}>
+      <div style={{ padding: '18px 20px', borderBottom: '1px solid rgba(11,16,16,0.08)', display: 'flex', alignItems: 'center' }}>
+        <div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.4)' }}>BOARD</div>
+          <div style={{ fontSize: 18, fontWeight: 500, letterSpacing: '-0.02em' }}>Tweaks</div>
+        </div>
+        <span style={{ flex: 1 }}/>
+        <button onClick={onClose} style={{ width: 30, height: 30, border: '1px solid rgba(11,16,16,0.1)', background: 'transparent', cursor: 'pointer' }}>×</button>
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 22 }}>
+        <div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)', marginBottom: 10 }}>DEFAULT ACCENT</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+            {accents.map(a => (
+              <button key={a.v} onClick={() => setTweak('accent', a.v)} title={a.l} style={{
+                aspectRatio: '2/1', border: tweaks.accent === a.v ? `2px solid ${a.v}` : '1px solid rgba(11,16,16,0.1)',
+                background: a.v, cursor: 'pointer', position: 'relative',
+              }}>
+                {tweaks.accent === a.v && <span style={{ position: 'absolute', inset: 3, border: '1.5px solid white' }}/>}
+              </button>
+            ))}
+          </div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: 'rgba(11,16,16,0.5)', marginTop: 8, letterSpacing: '0.1em' }}>
+            Applies to board-only components. Iframe artboards reload if you change their params in source.
+          </div>
+        </div>
+        <div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)', marginBottom: 10 }}>ANNOTATIONS</div>
+          {[['on', true], ['off', false]].map(([l, v]) => (
+            <button key={l} onClick={() => setTweak('showAnnotations', v)} style={{
+              padding: '8px 14px', marginRight: 6, cursor: 'pointer',
+              border: tweaks.showAnnotations === v ? '1px solid #0B1010' : '1px solid rgba(11,16,16,0.1)',
+              background: tweaks.showAnnotations === v ? '#0B1010' : 'transparent',
+              color: tweaks.showAnnotations === v ? '#fff' : '#0B1010',
+              fontSize: 13,
+            }}>Post-its {l}</button>
+          ))}
+        </div>
+
+        <div style={{ padding: 14, background: C.bone, border: '1px solid rgba(11,16,16,0.08)' }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)' }}>HOW TO USE</div>
+          <ul style={{ margin: '10px 0 0 16px', padding: 0, fontSize: 13, color: 'rgba(11,16,16,0.75)', lineHeight: 1.5 }}>
+            <li>Drag empty canvas to pan</li>
+            <li>Pinch / ⌘+scroll to zoom</li>
+            <li>Click any artboard label to open it fullscreen</li>
+            <li>Drag the grip dots to reorder artboards</li>
+            <li>Double-click a title to rename</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

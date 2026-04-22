@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Clyne — Rebrand Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  html, body { margin: 0; background: #0A0E0E; color: #0B1010; font-family: 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  button { font-family: inherit; }
+  input { font-family: inherit; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(11,16,16,0.15); }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(11,16,16,0.25); }
+  [data-dark] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+  h1,h2,h3,h4,p { margin: 0; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="src/design-system.jsx"></script>
+<script type="text/babel" src="src/homepage.jsx"></script>
+<script type="text/babel" src="src/chat.jsx"></script>
+<script type="text/babel" src="src/dashboard.jsx"></script>
+
+<script type="text/babel">
+const TWEAKS = /*EDITMODE-BEGIN*/{
+  "accent": "#2FA4A0",
+  "heroVariant": "search",
+  "dashTheme": "light",
+  "defaultRoute": "home"
+}/*EDITMODE-END*/;
+
+function App() {
+  const [route, setRoute] = React.useState(() => {
+    try { return localStorage.getItem('clyne_route') || TWEAKS.defaultRoute; } catch { return TWEAKS.defaultRoute; }
+  });
+  const [q, setQ] = React.useState('');
+  const [tweaks, setTweaks] = React.useState(TWEAKS);
+  const [tweakOpen, setTweakOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    try { localStorage.setItem('clyne_route', route); } catch {}
+  }, [route]);
+
+  React.useEffect(() => {
+    const onMsg = (e) => {
+      const d = e.data || {};
+      if (d.type === '__activate_edit_mode') setTweakOpen(true);
+      if (d.type === '__deactivate_edit_mode') setTweakOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  function setTweak(k, v) {
+    setTweaks(prev => {
+      const next = { ...prev, [k]: v };
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [k]: v } }, '*');
+      return next;
+    });
+  }
+
+  function onNav(r, query) {
+    if (query !== undefined) setQ(query);
+    setRoute(r);
+    window.scrollTo(0, 0);
+  }
+
+  const sharedProps = { onNav, accent: tweaks.accent };
+
+  return (
+    <div data-dark={tweaks.dashTheme === 'dark' && route === 'dashboard' ? '' : undefined}>
+      {route === 'home' && <HomePage {...sharedProps} hero={tweaks.heroVariant}/>}
+      {route === 'chat' && <ChatPage {...sharedProps} initialQ={q}/>}
+      {route === 'dashboard' && <DashboardPage {...sharedProps} theme={tweaks.dashTheme}/>}
+      {route === 'glp1' && <HomePage {...sharedProps} hero={tweaks.heroVariant}/>}
+
+      <RouteSwitcher route={route} onNav={onNav} accent={tweaks.accent}/>
+      {tweakOpen && <TweakPanel tweaks={tweaks} setTweak={setTweak} onClose={() => setTweakOpen(false)}/>}
+    </div>
+  );
+}
+
+function RouteSwitcher({ route, onNav, accent }) {
+  // Dev helper — small floating pill bottom-left to jump between the three surfaces
+  const routes = [
+    { id: 'home', l: 'Home' },
+    { id: 'chat', l: 'AI Chat' },
+    { id: 'dashboard', l: 'Dashboard' },
+  ];
+  return (
+    <div style={{
+      position: 'fixed', left: 20, bottom: 20, zIndex: 60,
+      background: 'rgba(11,16,16,0.92)', backdropFilter: 'blur(14px)',
+      border: '1px solid rgba(255,255,255,0.1)',
+      padding: 4, borderRadius: 999, display: 'flex', gap: 2,
+    }}>
+      {routes.map(r => (
+        <button key={r.id} onClick={() => onNav(r.id)} style={{
+          padding: '7px 14px', borderRadius: 999, border: 'none',
+          background: route === r.id ? accent : 'transparent',
+          color: route === r.id ? '#0A0E0E' : '#E8EFEE',
+          fontFamily: "'Geist', sans-serif", fontSize: 12, fontWeight: 500, cursor: 'pointer',
+          letterSpacing: '-0.01em',
+        }}>{r.l}</button>
+      ))}
+    </div>
+  );
+}
+
+function TweakPanel({ tweaks, setTweak, onClose }) {
+  const accents = [
+    { l: 'Clyne teal', v: '#2FA4A0' },
+    { l: 'Deep jade', v: '#0F6E6A' },
+    { l: 'Electric mint', v: '#3DE0B5' },
+    { l: 'Cobalt', v: '#3E6CF5' },
+    { l: 'Ultraviolet', v: '#8B5CF6' },
+    { l: 'Ember', v: '#E56B4B' },
+    { l: 'Ink', v: '#0B1010' },
+  ];
+  return (
+    <div style={{
+      position: 'fixed', right: 20, top: 20, bottom: 20, width: 320, zIndex: 70,
+      background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(30px)',
+      border: '1px solid rgba(11,16,16,0.1)',
+      display: 'flex', flexDirection: 'column', overflow: 'hidden',
+      boxShadow: '0 40px 80px -20px rgba(0,0,0,0.3)',
+    }}>
+      <div style={{ padding: '18px 20px', borderBottom: '1px solid rgba(11,16,16,0.08)', display: 'flex', alignItems: 'center' }}>
+        <div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.4)' }}>PROTOTYPE</div>
+          <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 18, fontWeight: 500, letterSpacing: '-0.02em' }}>Tweaks</div>
+        </div>
+        <span style={{ flex: 1 }}/>
+        <button onClick={onClose} style={{ width: 30, height: 30, border: '1px solid rgba(11,16,16,0.1)', background: 'transparent', cursor: 'pointer' }}>×</button>
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 22 }}>
+        <Section t="Accent">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+            {accents.map(a => (
+              <button key={a.v} onClick={() => setTweak('accent', a.v)} title={a.l} style={{
+                aspectRatio: '1/1', border: tweaks.accent === a.v ? `2px solid ${a.v}` : '1px solid rgba(11,16,16,0.1)',
+                background: a.v, cursor: 'pointer', borderRadius: 4,
+                position: 'relative',
+              }}>
+                {tweaks.accent === a.v && <span style={{ position: 'absolute', inset: 3, border: '1.5px solid white' }}/>}
+              </button>
+            ))}
+          </div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: 'rgba(11,16,16,0.5)', marginTop: 8, letterSpacing: '0.1em' }}>{tweaks.accent}</div>
+        </Section>
+
+        <Section t="Homepage hero">
+          <Choice value={tweaks.heroVariant} onChange={(v) => setTweak('heroVariant', v)} options={[
+            { v: 'search', l: 'AI search-first', s: 'Centered giant prompt' },
+            { v: 'split', l: 'Live chat demo', s: 'Editorial split with mini chat' },
+          ]}/>
+        </Section>
+
+        <Section t="Dashboard theme">
+          <Choice value={tweaks.dashTheme} onChange={(v) => setTweak('dashTheme', v)} options={[
+            { v: 'light', l: 'Warm light', s: 'Bone background' },
+            { v: 'dark', l: 'Deep space', s: 'Ambient gradients' },
+          ]}/>
+        </Section>
+
+        <Section t="Starting route">
+          <Choice value={tweaks.defaultRoute} onChange={(v) => setTweak('defaultRoute', v)} options={[
+            { v: 'home', l: 'Home' },
+            { v: 'chat', l: 'Clyne AI Chat' },
+            { v: 'dashboard', l: 'Patient dashboard' },
+          ]}/>
+        </Section>
+      </div>
+    </div>
+  );
+}
+
+function Section({ t, children }) {
+  return (
+    <div>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: 'rgba(11,16,16,0.5)', marginBottom: 10 }}>{t.toUpperCase()}</div>
+      {children}
+    </div>
+  );
+}
+
+function Choice({ value, onChange, options }) {
+  return (
+    <div style={{ display: 'grid', gap: 6 }}>
+      {options.map(o => (
+        <button key={o.v} onClick={() => onChange(o.v)} style={{
+          textAlign: 'left', padding: '10px 12px',
+          border: value === o.v ? '1px solid #0B1010' : '1px solid rgba(11,16,16,0.1)',
+          background: value === o.v ? '#0B1010' : 'transparent',
+          color: value === o.v ? '#fff' : '#0B1010',
+          cursor: 'pointer', fontFamily: "'Geist', sans-serif",
+        }}>
+          <div style={{ fontSize: 14, fontWeight: 500, letterSpacing: '-0.01em' }}>{o.l}</div>
+          {o.s && <div style={{ fontSize: 11, color: value === o.v ? 'rgba(255,255,255,0.6)' : 'rgba(11,16,16,0.5)', marginTop: 2, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.08em' }}>{o.s.toUpperCase()}</div>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
